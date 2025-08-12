@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Casa del Fútbol - Catálogo</title>
+    
+    <!-- Carga de Tailwind CSS para los estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Carga de React y Babel para que la aplicación funcione en el navegador -->
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Pequeño ajuste para asegurar que la fuente se vea bien */
+        body {
+            font-family: sans-serif;
+        }
+        /* Estilos para el overlay de la imagen con zoom */
+        .zoom-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            cursor: zoom-out;
+        }
+        .zoom-overlay img {
+            max-width: 95%;
+            max-height: 95%;
+            object-fit: contain;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+    <!-- El contenedor principal donde se cargará la aplicación -->
+    <div id="root"></div>
+
+    <!-- El código de la aplicación en React -->
+    <script type="text/babel">
+        // --- Iconos SVG para una mejor interfaz ---
+        const WhatsAppIcon = () => (
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+        );
+
+        const CloseIcon = () => (
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        );
+
+        // --- Datos de los Productos ---
+        const products = [
+          {
+            id: 1,
+            name: 'Conjunto FC Barcelona - Local',
+            club: 'FC Barcelona',
+            color: 'Azul y Grana',
+            price: '25',
+            sizes: ['8', '10'],
+            imageUrl: '1ba0694b-f96e-471a-850e-0e577828235b.jpg',
+          },
+          {
+            id: 2,
+            name: 'Conjunto FC Barcelona - Visitante',
+            club: 'FC Barcelona',
+            color: 'Negro con detalles',
+            price: '15',
+            sizes: ['2', '4', '6', '8', '10', '12', '14', '16'],
+            imageUrl: '38d54cae-6f1f-471c-8716-33cda6dfcaa0.jpg',
+          },
+          {
+            id: 3,
+            name: 'Conjunto FC Barcelona - Alternativo',
+            club: 'FC Barcelona',
+            color: 'Verde Neón',
+            price: '15',
+            sizes: ['2', '4', '6', '8', '10', '12', '14', '16'],
+            imageUrl: 'e80f7cc0-4f2f-41b2-a523-5e093301666e.jpg',
+          },
+          {
+            id: 4,
+            name: 'Conjunto Real Madrid - Visitante Gris',
+            club: 'Real Madrid',
+            color: 'Gris Oscuro',
+            price: '15',
+            sizes: ['2', '4', '6', '8', '10', '14', '16'],
+            imageUrl: 'IMG_7270.jpg',
+          },
+          {
+            id: 5,
+            name: 'Conjunto Real Madrid - Local',
+            club: 'Real Madrid',
+            color: 'Blanco',
+            price: '25',
+            sizes: ['8', '10', '12', '14', '16'],
+            imageUrl: 'fe9ca186-6b37-4dbe-92a7-93f6a16a8214.jpg',
+          },
+          {
+            id: 6,
+            name: 'Conjunto Real Madrid - Visitante Negro',
+            club: 'Real Madrid',
+            color: 'Negro',
+            price: '25',
+            sizes: ['8', '10', '12', '14', '16'],
+            imageUrl: '078be9ff-0865-42a0-a656-92f42ee86da9 (1).jpg',
+          }
+        ];
+
+        // --- Componente: Tarjeta de Producto ---
+        const ProductCard = ({ product, onSelect }) => (
+          <div
+            className="bg-gray-800/80 backdrop-blur-sm rounded-lg shadow-lg overflow-hidden cursor-pointer transform hover:scale-105 transition-transform duration-300 border border-yellow-400/20 relative"
+            onClick={() => onSelect(product)}
+          >
+            <div className="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-md animate-pulse">
+                ¡EN PROMOCIÓN!
+            </div>
+            <img src={product.imageUrl} alt={`Imagen de ${product.name}`} className="w-full h-48 object-cover" onError={(e) => { e.target.onerror = null; e.target.src='https://placehold.co/400x400/000000/FFFFFF?text=Imagen+no+disponible'; }} />
+            <div className="p-4">
+              <h3 className="text-lg font-bold text-white">{product.name}</h3>
+              <p className="text-gray-400">{product.club}</p>
+              <p className="text-xl font-black text-yellow-400 mt-2">${product.price}</p>
+            </div>
+          </div>
+        );
+
+        // --- Componente: Modal con Detalles del Producto ---
+        const ProductDetailModal = ({ product, isOpen, onClose }) => {
+          const [selectedSize, setSelectedSize] = React.useState(null);
+          const [isZoomed, setIsZoomed] = React.useState(false);
+
+          React.useEffect(() => {
+            if (isOpen) {
+              setSelectedSize(null);
+              setIsZoomed(false);
+            }
+          }, [isOpen]);
+
+          if (!isOpen || !product) return null;
+
+          const whatsappNumber = "584124417602";
+          const message = `Hola! Estoy interesado en el ${product.name}, talla ${selectedSize}. ¿Podrías darme más información?`;
+          const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+          return (
+            <React.Fragment>
+                {isZoomed && (
+                    <div className="zoom-overlay" onClick={() => setIsZoomed(false)}>
+                        <img src={product.imageUrl} alt={`Zoom de ${product.name}`} />
+                    </div>
+                )}
+                <div className="fixed inset-0 bg-black bg-opacity-80 flex justify-center items-center z-50 p-4">
+                  <div className="bg-gray-900 border-2 border-yellow-500 rounded-xl shadow-2xl w-full max-w-md max-h-full overflow-y-auto text-white">
+                    <div className="relative">
+                      <img 
+                        src={product.imageUrl} 
+                        alt={`Imagen de ${product.name}`} 
+                        className="w-full h-64 object-cover rounded-t-xl cursor-zoom-in" 
+                        onClick={() => setIsZoomed(true)}
+                        onError={(e) => { e.target.onerror = null; e.target.src='https://placehold.co/600x400/000000/FFFFFF?text=Imagen'; }}
+                      />
+                      <button
+                        onClick={onClose}
+                        className="absolute top-2 right-2 bg-black/50 rounded-full p-2 text-white hover:bg-black transition"
+                      >
+                        <CloseIcon />
+                      </button>
+                    </div>
+                    <div className="p-6">
+                      <h2 className="text-2xl font-bold text-yellow-400 mb-2">{product.name}</h2>
+                      <p className="text-gray-300 mb-4">{product.club} - {product.color}</p>
+                      <div className="mb-4">
+                        <h4 className="font-semibold text-white mb-2">Selecciona una Talla:</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {product.sizes.map(size => (
+                            <button 
+                              key={size}
+                              onClick={() => setSelectedSize(size)}
+                              className={`text-sm font-bold px-4 py-2 rounded-full transition-colors duration-200 ${selectedSize === size ? 'bg-white text-black scale-110 shadow-lg' : 'bg-yellow-400 text-black hover:bg-yellow-300'}`}
+                            >
+                              {size}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex items-baseline justify-between mb-6">
+                        <p className="text-3xl font-extrabold text-yellow-400">${product.price}</p>
+                        <span className="bg-red-600 text-white text-sm font-bold px-3 py-1 rounded-md animate-pulse">
+                            ¡OFERTA!
+                        </span>
+                      </div>
+                      <a
+                        href={selectedSize ? whatsappUrl : '#'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => !selectedSize && e.preventDefault()}
+                        className={`w-full font-bold py-3 px-4 rounded-lg flex items-center justify-center transition-colors duration-300 ${!selectedSize ? 'bg-gray-600 text-gray-400 cursor-not-allowed' : 'bg-yellow-400 text-black hover:bg-yellow-500'}`}
+                      >
+                        <WhatsAppIcon />
+                        {selectedSize ? 'Contactar para Comprar' : 'Selecciona una talla'}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+            </React.Fragment>
+          );
+        };
+
+        // --- Componente Principal de la Aplicación ---
+        const App = () => {
+          const [selectedProduct, setSelectedProduct] = React.useState(null);
+          const [isModalOpen, setIsModalOpen] = React.useState(false);
+
+          const handleSelectProduct = (product) => {
+            setSelectedProduct(product);
+            setIsModalOpen(true);
+          };
+
+          const handleCloseModal = () => {
+            setIsModalOpen(false);
+          };
+          
+          const logoUrl = 'image0 (1).jpg';
+
+          return (
+            <div className="bg-black min-h-screen font-sans text-white relative overflow-x-hidden">
+                <div style={{
+                    position: 'fixed',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    backgroundImage: `url('${logoUrl}')`,
+                    backgroundSize: 'contain',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: 'center',
+                    width: '70vw',
+                    height: '70vh',
+                    opacity: 0.05,
+                    zIndex: 0,
+                }}></div>
+                <div className="relative z-10">
+                    <header className="bg-black/80 backdrop-blur-sm shadow-lg sticky top-0 z-20 border-b-2 border-yellow-400/50">
+                        <div className="container mx-auto px-4 py-2 flex items-center justify-center">
+                            <img src={logoUrl} alt="La Casa del Fútbol Logo" className="h-16" onError={(e) => { e.target.onerror = null; e.target.style.display='none'; }}/>
+                        </div>
+                    </header>
+                    <main className="container mx-auto p-4">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            {products.map(product => (
+                                <ProductCard key={product.id} product={product} onSelect={handleSelectProduct} />
+                            ))}
+                        </div>
+                    </main>
+                    <footer className="bg-black/80 backdrop-blur-sm mt-8 py-6 border-t-2 border-yellow-400/50">
+                        <div className="container mx-auto px-4 text-center text-gray-400">
+                            <p>¿Tienes preguntas? ¡Contáctanos!</p>
+                            <p className="font-bold text-yellow-400">WhatsApp: +58 412-4417602</p>
+                            <p className="text-sm mt-2">Entregas en Valencia y envíos a toda Venezuela.</p>
+                        </div>
+                    </footer>
+                </div>
+                <ProductDetailModal product={selectedProduct} isOpen={isModalOpen} onClose={handleCloseModal} />
+            </div>
+          );
+        }
+
+        // --- Renderizar la aplicación en el DOM ---
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
